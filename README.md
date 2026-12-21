@@ -1,206 +1,183 @@
-# MIDI AutoPlay (PySide6 / Qt6) — AutoPlayUIQT
+#  Heartopia AutoPlay
 
-## 要用管理員模式開，不然Heartopia權限比 這個自動點擊的高 會不能點
-## 重點 : 你鋼琴鍵盤用最多鍵的那個 才可以用 有問題再問我 
-用 MIDI 檔案自動按鍵的桌面工具（Windows），支援：
-- 選擇 MIDI 資料夾，顯示資料夾內 MIDI 清單
-- 建立播放清單（可調順序、可循環）
-- Auto Transpose（自動選擇最佳移調，提升可彈比例）
-- Transpose 12為一個8度，ex. -12 為降8度 +12 為升8度
-- Velocity 閾值、倒數、結束放鍵、自動下一首
-- PySide6 現代化 UI
-- Velocity 是 MIDI 音符的「力度 / 按鍵強度」（0～127）
-- Velocity ≥ X 的意思是： 只有當 note_on 的 velocity 大於等於 X，才會真的去「按鍵」
+**注意 : 啟動的時候請使用管理員模式啟動，不然無法操控**
 
+**讓 MIDI 成為心動小鎮裡的音樂。**
 
-> 好 下面9成是GPT生成的
-> 一句話 用管理員模式開exe檔 接著就可以用了呦!!! 我真貼心!!!
-> 想看可以看 不想看 可以不用看
+Heartopia AutoPlay 是一款為《心動小鎮》（Heartopia）設計的 MIDI 自動演奏工具，使用 Python 與 PySide6 開發，透過 MIDI 音符解析、音域分析及鍵盤映射，將 MIDI 樂曲轉換為遊戲內的樂器按鍵操作。
 
----
+除了內建鋼琴、豎琴及小提琴，也支援自訂樂器、智慧移調、曲庫管理與循環播放，讓玩家可以依照不同樂器與歌曲調整演奏方式。
 
-## 1) 環境需求
+## ✨ 主要功能
 
-開發/執行原始碼需要：
-- Windows 10/11
-- Python 3.10+（建議 3.10/3.11）
-- 套件：PySide6 / mido / pynput
+### 多樂器與自訂鍵位
 
-若使用「打包後 exe」：
-- 通常不需要安裝 Python 與套件（可直接執行）
-- 部分電腦可能需要 Microsoft Visual C++ Runtime（見常見問題）
+| 樂器 | 鍵數 | MIDI 音域 | 說明 |
+| --- | ---: | --- | --- |
+| 鋼琴 Piano | 37 | 36–72 | 三個八度加最高 Do，支援半音 |
+| 豎琴 Harp | 22 | 36–72 | 自然音鍵位，不含半音 |
+| 小提琴 Violin | 15 | 48–72 | 依內建小提琴鍵位映射 |
+| 自訂樂器 Custom | 自訂 | 0–127 | 自行配置 MIDI 音符與鍵盤按鍵 |
 
----
+- 新增、編輯、刪除自訂樂器，並儲存至本機。
+- 可套用現有樂器的鍵位作為範本。
+- 支援英文字母、數字、標點及空白鍵。
+- 內建樂器鍵位受到保護，可複製為自訂樂器後修改。
 
-## 2) 直接執行原始碼（開發者）
+### MIDI 曲庫與播放清單
 
-### (1) 建立虛擬環境
-在專案根目錄（例：`D:\Heartopia_AutoPlay`）開 CMD：
+- 支援 `.mid` 與 `.midi` 格式。
+- 掃描指定資料夾，建立 MIDI 曲庫。
+- 支援多選、全選、雙擊播放與右鍵選單。
+- 匯入 MIDI 至目前資料夾，同名檔案自動重新命名。
+- 播放清單支援拖曳排序、上下移動、移除及清空。
+- 自動保存播放清單，避免每次重新建立。
 
-```bat
-cd /d D:\Heartopia_AutoPlay
-python -m venv .venv
+### 播放控制
+
+- 開始播放、停止、上一首、下一首。
+- 播放一次、循環單曲、播放清單、循環播放清單四種模式。
+- 可控制是否自動播放下一首。
+- 支援播放速度、移調、最低音符力度與播放前倒數設定。
+- 即時顯示播放進度、目前時間與總長度。
+
+### MIDI 分析與智慧移調
+
+- 播放前分析 BPM、音符數量、音域、歌曲長度與可映射率。
+- 根據目前樂器的鍵位自動計算建議移調值。
+- 支援 MIDI 多音軌合併及動態 Tempo 變化。
+- 使用按鍵引用計數（Reference Counting）處理重疊音符，降低提早放鍵的情況。
+- 停止、切換歌曲或結束演奏時釋放按鍵，降低殘鍵問題。
+
+### 操作介面
+
+- PySide6 / Qt6 圖形化操作介面。
+- 深色與淺色主題切換。
+- 自動保存樂器、播放設定、資料夾路徑及視窗大小。
+- 可展開執行紀錄，查看 MIDI 分析結果與錯誤訊息。
+
+## 🚀 安裝方式
+
+建議使用 Windows 10 / 11 與 Python 3.10 以上版本。其他作業系統尚未確認相容性。
+
+### 1. 下載專案
+
+```bash
+git clone https://github.com/YowDesert/Heartopia_AutoPlay.git
+cd Heartopia_AutoPlay
 ```
 
-### (2) 啟動虛擬環境
-```bat
-.\.venv\Scripts\activate.bat
-```
+也可以從 [GitHub 專案頁面](https://github.com/YowDesert/Heartopia_AutoPlay) 選擇 **Code → Download ZIP**。
 
-看到前綴 `(.venv)` 代表成功。
+### 2. 安裝必要套件
 
-### (3) 安裝套件
-```bat
-python -m pip install -U pip
+```bash
 python -m pip install PySide6 mido pynput
 ```
 
-### (4) 執行
-```bat
-python AutoPlayUIQT.py
+### 3. 啟動程式
+
+```bash
+python Play.py
 ```
 
----
+請確認最新版 `Play.py` 已放在專案資料夾中。
 
-## 3) 使用方式（UI）
+## 📖 使用教學
 
-### A. 載入 MIDI
-1. 點「選擇資料夾」→ 指向含 `.mid/.midi` 的資料夾
-2. 左側會顯示資料夾內 MIDI 清單（可 Ctrl/Shift 多選）
-3. 也可用「選擇檔案」直接挑單一 MIDI
+1. 開啟《心動小鎮》，進入想要演奏的樂器介面。
+2. 開啟 Heartopia AutoPlay，選擇與遊戲內相同的樂器。
+3. 點擊「選擇」，指定存放 MIDI 的資料夾，或直接選擇單一 MIDI 檔案。
+4. 從曲庫選擇歌曲，或將多首歌曲加入播放清單。
+5. 建議初次使用時開啟自動移調，速度設為 100%，最低力度設為 1，倒數設為 3 秒。
+6. 點擊「開始播放」，在倒數結束前切換回遊戲的樂器介面。
+7. 演奏完成後，或需要中止時，回到程式點擊「停止」。
 
-### B. 播放清單
-- 左側選好 → 點「加入 → 播放清單」
-- 右側顯示 `[編號] 檔名`
-- 可「上移 / 下移」調整順序
-- 「移除」刪掉選取項
-- 「清空」清掉整個播放清單
-- 勾選「循環播放清單」可無限循環（播放清單模式有效）
+> 程式透過模擬鍵盤輸入演奏，請確保播放期間遊戲視窗具有焦點，且未開啟聊天輸入框。
 
----
+## ⚙️ 播放參數
 
-## 4) 播放模式規則（很重要：到底播播放清單還是資料夾？）
+| 參數 | 範圍 | 說明 |
+| --- | --- | --- |
+| Speed | 50%–200% | 100% 為 MIDI 原始速度 |
+| Transpose | -127～+127 | 以半音為單位調整音高 |
+| Auto Transpose | 開啟 / 關閉 | 自動選擇適合目前樂器的移調值 |
+| Velocity Threshold | 0–127 | 略過低於指定力度的 Note On 事件 |
+| Countdown | 0–30 秒 | 預留切換至遊戲視窗的時間 |
+| Auto Next | 開啟 / 關閉 | 控制是否接續播放下一首 |
 
-程式按「開始」時依下列規則決定：
+移調 `+12` 代表升高一個八度，`-12` 代表降低一個八度。開啟自動移調時，手動移調設定會停用。
 
-### ✅ 規則 1：只要「播放清單不是空」→ 一律播播放清單
-- 不管你左邊資料夾清單選哪首
-- 只要右邊播放清單有任何歌曲 → 以播放清單為準
+若只想播放一首，請選擇「播放一次」並關閉「自動下一首」。若要循環播放整份清單，請使用播放清單並開啟「自動下一首」。播放設定建議在開始演奏前調整。
 
-### ✅ 規則 2：若「播放清單是空」→ 才會播資料夾/單曲
-- 若目前 MIDI 在資料夾清單內找得到 → 以「資料夾順播」
-- 若找不到（例如挑了資料夾外檔案）→ 只播「單曲」
+## 🎼 Auto Transpose 演算法
 
-> 想用「資料夾順播」：請先把播放清單按「清空」。
+遊戲內樂器的音域有限，直接播放原始 MIDI 可能導致部分音符超出可演奏範圍。因此，本專案會針對不同樂器採用不同的移調評分策略。
 
----
+- **鋼琴：** 根據音高分布估計高音旋律與低音區域，優先保留高音旋律，並兼顧低音位置與移調幅度。
+- **豎琴：** 優先提高可映射音符數量，再比較旋律與低音的位置。
+- **小提琴及自訂樂器：** 優先提高可映射音符數量，命中數相同時盡量減少移調幅度。
 
-## 5) 設定項目
+鋼琴與豎琴使用音高分布的第 70 與第 30 百分位附近作為旋律區及低音區的估計門檻。這是啟發式方法，並非真正的主旋律音軌辨識。
 
-- **移調 (Tr)**：整體移調（半音）
-- **Auto Transpose**：自動挑命中鍵盤對照表最多的移調值（建議開）
-- **Velocity ≥**：只在 velocity 大於等於此值時才按鍵
-- **倒數(秒)**：開始播放前倒數（用來切到遊戲視窗）
-- **結束放鍵**：停止/結束時釋放所有按住的鍵（建議開）
-- **自動下一首**：播放完自動播放下一首
+可映射率 = 可對應至樂器鍵位的音符數 ÷ MIDI 音符總數 × 100%。
 
----
+可映射率僅反映音符鍵位的覆蓋程度，不代表實際演奏品質或力度過濾後的播放比例。無法映射的音符會被略過。
 
-## 6) 打包成 EXE（PyInstaller）
+## 🛠️ 技術架構
 
-> 建議在已啟動 `.venv` 的狀態下打包。
+| 技術 | 用途 |
+| --- | --- |
+| Python | 核心程式與演奏邏輯 |
+| PySide6 / Qt6 | GUI、事件處理及主題設計 |
+| Mido | MIDI 解析、音軌合併及 Tempo 處理 |
+| pynput | 模擬鍵盤按下與釋放 |
+| QThread / Signal / Slot | 背景演奏與介面更新 |
+| QSettings / JSON | 本機設定與自訂樂器保存 |
+| perf_counter | 高精度時間基準與播放排程 |
 
-### (1) 安裝 PyInstaller
-```bat
+```mermaid
+flowchart TD
+    A[MIDI File] --> B[MIDI Parsing]
+    B --> C[Tempo and Note Analysis]
+    C --> D[Auto or Manual Transpose]
+    D --> E[Instrument Key Mapping]
+    E --> F[Playback Worker]
+    F --> G[Keyboard Events]
+    G --> H[Heartopia]
+    F --> I[GUI Progress and Logs]
+```
+
+## 📦 打包為 EXE（選用）
+
+如需自行打包 Windows 執行檔，可嘗試使用 PyInstaller：
+
+```bash
 python -m pip install pyinstaller
+python -m PyInstaller --noconfirm --clean --onefile --noconsole --name Heartopia_AutoPlay Play.py
 ```
 
-### (2) 打包（單一 exe）
-```bat
-pyinstaller --noconfirm --clean --onefile --noconsole AutoPlayUIQT.py
-```
+預期輸出位置：`dist/Heartopia_AutoPlay.exe`。打包後請自行測試鍵盤輸入及 GUI 功能。
 
-完成後輸出在：
-- `dist\AutoPlayUIQT.exe`
+## ❓ 常見問題
 
-### (3) 常見打包錯誤：WinError 5 存取被拒
-通常是 `dist\AutoPlayUIQT.exe` 正在執行或被防毒鎖住。
+**為什麼沒有演奏？** 請確認遊戲視窗具有焦點、已進入樂器介面，並選擇正確的樂器鍵位。
 
-解法：
-```bat
-taskkill /f /im AutoPlayUIQT.exe
-rmdir /s /q dist
-rmdir /s /q build
-del /q AutoPlayUIQT.spec
-pyinstaller --noconfirm --clean --onefile --noconsole AutoPlayUIQT.py
-```
+**為什麼部分音符消失？** 遊戲樂器音域及半音鍵位有限，請嘗試自動移調、手動調整音域或降低最低力度門檻。
 
----
+**為什麼曲庫沒有歌曲？** 請確認指定資料夾直接包含 `.mid` 或 `.midi` 檔案。目前不會遞迴掃描子資料夾。
 
-## 7) 如何確認 EXE 是「獨立可用」（沒有 Python/套件也能跑）
+**更換樂器後要重新播放嗎？** 是，請先停止目前演奏，再切換樂器或修改鍵位。
 
-### 快速自測（同一台電腦）
-1. 不要啟動 venv（關掉所有終端機後重開也行）
-2. 把 `dist\AutoPlayUIQT.exe` 複製到桌面/其他資料夾
-3. 直接雙擊執行
-- 能正常開 UI、選資料夾、顯示清單 → 基本 OK
+## ⚠️ 注意事項
 
-### 最保險測法
-把 exe 拿到「沒有安裝 Python」的另一台電腦試跑。
+- 本專案為非官方工具，與《心動小鎮》官方無隸屬關係。
+- 請遵守遊戲服務條款及相關規範，使用前自行確認是否允許自動化鍵盤操作。
+- 本工具不保證所有 MIDI 都能完整演奏，實際效果取決於樂器音域、鍵位及遊戲輸入處理。
+- 請使用具有合法使用權的 MIDI 檔案。
 
-> 注意：部分 Windows 可能需要安裝 Microsoft Visual C++ Runtime，否則可能缺 DLL 或閃退。
+## 👤 Author
 
----
+Developed by [YowDesert](https://github.com/YowDesert).
 
-## 8) GitHub 要放哪裡？（推薦方式）
-
-### ✅ 推薦：原始碼放 Repo，EXE 放 GitHub Releases
-- Repo 放：`*.py`、`README.md`、`requirements.txt`、圖片/資源
-- EXE 放：GitHub Releases（使用者下載最方便）
-
-操作：
-1. Push 原始碼到 GitHub repo
-2. GitHub repo → **Releases** → **Create a new release**
-3. Tag 例如 `v1.0.0`
-4. 上傳 `dist\AutoPlayUIQT.exe` 當附件並發布
-
-### ❌ 不建議：把 dist/ 直接 commit 到 repo
-exe 很大、每次更新 repo 會變肥。除非你確定要這樣做。
-
----
-
-## 9) .gitignore 建議（避免把打包產物與虛擬環境推上去）
-
-建立 `.gitignore`（放在專案根目錄）：
-
-```gitignore
-.venv/
-__pycache__/
-*.pyc
-build/
-dist/
-*.spec
-```
-
----
-
-## 10) 常見問題（FAQ）
-
-### Q1：程式有按鍵，但遊戲沒反應？
-- 請確認遊戲視窗有取得焦點（倒數期間切到遊戲並點一下）
-- 全螢幕獨占模式可能擋輸入：建議用「無邊框視窗/視窗化」
-- 部分遊戲防外掛會阻擋模擬輸入
-
-### Q2：怎麼測按鍵真的有輸出？
-用記事本測：
-1. 打開記事本
-2. 開始播放倒數時切到記事本並點一下
-3. 若記事本開始輸出 `qwer...` 等字元代表按鍵正常
-
-### Q3：EXE 在別台電腦閃退 / 缺 DLL？
-可能需要安裝 Microsoft Visual C++ Redistributable（VC++ Runtime）。
-
----
-
-## License
-此專案供學習與個人用途使用。
+如果你喜歡這個專案，歡迎給予 Star ⭐，也歡迎透過 [Issues](https://github.com/YowDesert/Heartopia_AutoPlay/issues) 提供問題回報與功能建議。
